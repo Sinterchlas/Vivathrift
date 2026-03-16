@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Vivathrift — Preloved, Reloved</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --coral: #FF6B6B;
+      --teal: #2EC4B6;
+      --yellow: #FFD166;
+      --purple: #C77DFF;
+      --green: #06D6A0;
+      --bg: #FFF8F0;
+      --card-bg: #FFFFFF;
+      --text: #2D2D2D;
+      --muted: #888;
+      --radius: 20px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── BLOBS ── */
+    .blob-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.18;
+    }
+    .blob-1 { width: 500px; height: 500px; background: var(--coral); top: -150px; left: -150px; }
+    .blob-2 { width: 400px; height: 400px; background: var(--teal); bottom: -100px; right: -100px; }
+    .blob-3 { width: 300px; height: 300px; background: var(--yellow); top: 40%; left: 60%; }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255,248,240,0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 2px solid rgba(0,0,0,0.06);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+    }
+
+    .logo {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.9rem;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, var(--coral), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .logo span {
+      display: inline-block;
+      background: var(--yellow);
+      -webkit-background-clip: unset;
+      -webkit-text-fill-color: var(--text);
+      background-clip: unset;
+      border-radius: 6px;
+      padding: 0 6px;
+      margin-left: 2px;
+      font-size: 0.85rem;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      vertical-align: middle;
+      line-height: 1.6;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 9px 22px;
+      border: 2.5px solid transparent;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: transparent;
+      color: var(--muted);
+    }
+    .tab-btn:hover { background: rgba(0,0,0,0.04); color: var(--text); }
+    .tab-btn.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+    .tab-btn.tab-books.active { background: var(--teal); border-color: var(--teal); }
+    .tab-btn.tab-general.active { background: var(--coral); border-color: var(--coral); }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 64px 24px 40px;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: var(--yellow);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.8rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 50px;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(2.4rem, 6vw, 4rem);
+      line-height: 1.1;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(135deg, var(--coral) 0%, var(--purple) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 480px;
+      margin: 0 auto 32px;
+      line-height: 1.7;
+    }
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+    .stat {
+      text-align: center;
+    }
+    .stat-num {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.8rem;
+      color: var(--coral);
+    }
+    .stat-label { font-size: 0.8rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+
+    /* ── SECTION HEADER ── */
+    .section-header {
+      position: relative;
+      z-index: 1;
+      padding: 40px 32px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .section-pill {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.4rem;
+      padding: 8px 24px;
+      border-radius: 50px;
+      color: white;
+    }
+    .pill-general { background: var(--coral); }
+    .pill-books { background: var(--teal); }
+    .section-sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    /* ── CATALOG GRID ── */
+    .catalog-page { display: none; }
+    .catalog-page.active { display: block; }
+
+    .catalog-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 24px;
+      padding: 0 32px 60px;
+    }
+
+    /* ── PRODUCT CARD ── */
+    .product-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      border: 2px solid rgba(0,0,0,0.06);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      position: relative;
+    }
+    .product-card:hover {
+      transform: translateY(-6px) rotate(0.4deg);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.12);
+      border-color: var(--coral);
+    }
+    .card-books:hover { border-color: var(--teal); }
+
+    .card-img-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      background: #f0ede8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      position: relative;
+    }
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+    .product-card:hover .card-img-wrap img { transform: scale(1.06); }
+
+    .card-condition {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 50px;
+      background: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+    .card-body {
+      padding: 16px 18px 18px;
+    }
+    .card-name {
+      font-weight: 800;
+      font-size: 1rem;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-price {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.2rem;
+      color: var(--coral);
+    }
+    .card-books .card-price { color: var(--teal); }
+
+    .card-cta {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 50px;
+      border: none;
+      background: var(--yellow);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .card-cta:hover { background: #ffc94d; }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(30,20,10,0.55);
+      backdrop-filter: blur(6px);
+      z-index: 999;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      animation: fadeIn 0.2s ease;
+    }
+    .modal-overlay.open { display: flex; }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    .modal {
+      background: var(--card-bg);
+      border-radius: 28px;
+      width: 100%;
+      max-width: 620px;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      animation: slideUp 0.3s ease;
+      border: 3px solid rgba(0,0,0,0.06);
+    }
+
+    .modal-img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 24px 24px 0 0;
+      background: #f0ede8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 6rem;
+    }
+    .modal-img img { width: 100%; height: 100%; object-fit: cover; border-radius: 24px 24px 0 0; }
+
+    .modal-body { padding: 28px 32px 32px; }
+
+    .modal-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .modal-name {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.8rem;
+      line-height: 1.2;
+      flex: 1;
+    }
+    .modal-price {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.6rem;
+      color: var(--coral);
+      white-space: nowrap;
+    }
+    .modal-price.books { color: var(--teal); }
+
+    .modal-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .modal-tag {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 5px 13px;
+      border-radius: 50px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+    }
+    .tag-condition { background: #FFF3E0; color: #E65100; }
+    .tag-category { background: #E8F5E9; color: #2E7D32; }
+    .tag-books-cat { background: #E3F2FD; color: #1565C0; }
+
+    .modal-desc {
+      font-size: 0.95rem;
+      line-height: 1.75;
+      color: #444;
+      margin-bottom: 24px;
+    }
+
+    .modal-details {
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .detail-item { display: flex; flex-direction: column; gap: 3px; }
+    .detail-label { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+    .detail-value { font-size: 0.95rem; font-weight: 700; color: var(--text); }
+
+    .wa-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 16px;
+      background: #25D366;
+      color: white;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 1.05rem;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      text-decoration: none;
+    }
+    .wa-btn:hover { background: #1ebe5d; transform: scale(1.01); }
+    .wa-btn svg { width: 24px; height: 24px; fill: white; flex-shrink: 0; }
+
+    .wa-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 38px;
+      height: 38px;
+      background: rgba(255,255,255,0.95);
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+      transition: transform 0.15s;
+      z-index: 10;
+    }
+    .modal-close:hover { transform: scale(1.1) rotate(90deg); }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 32px 20px;
+      border-top: 2px solid rgba(0,0,0,0.06);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    footer strong {
+      font-family: 'Fredoka One', cursive;
+      background: linear-gradient(135deg, var(--coral), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-size: 1rem;
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+      font-size: 1.1rem;
+    }
+    .empty-emoji { font-size: 3rem; margin-bottom: 12px; }
+
+    /* ── COMMUNITY BANNER ── */
+    .community-banner {
+      position: relative;
+      z-index: 1;
+      margin: 0 32px 28px;
+      background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+      border-radius: 20px;
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .banner-text { color: white; }
+    .banner-text strong { font-family: 'Fredoka One', cursive; font-size: 1.1rem; display: block; }
+    .banner-text span { font-size: 0.85rem; opacity: 0.85; }
+    .banner-link {
+      background: white;
+      color: #128C7E;
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 10px 20px;
+      border-radius: 50px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: transform 0.15s;
+    }
+    .banner-link:hover { transform: scale(1.04); }
+
+    @media (max-width: 600px) {
+      nav { padding: 0 16px; }
+      .catalog-grid { padding: 0 16px 60px; gap: 16px; }
+      .section-header { padding: 32px 16px 16px; }
+      .community-banner { margin: 0 16px 20px; }
+      .modal-body { padding: 20px 20px 24px; }
+      .modal-details { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background blobs -->
+  <div class="blob-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- Navbar -->
+  <nav>
+    <div class="logo">Vivathrift <span>✦ preloved</span></div>
+    <div class="nav-tabs">
+      <button class="tab-btn tab-general active" onclick="switchTab('general')">🛍️ Stuff</button>
+      <button class="tab-btn tab-books" onclick="switchTab('books')">📚 Books</button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-tag">✦ Second Hand, First Love ✦</div>
+    <h1>Find your <em>next fave thing</em><br>without the guilt.</h1>
+    <p>Sustainable shopping made fun. Browse preloved items & books — each with its own dedicated deal chat!</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">50+</div><div class="stat-label">Items Listed</div></div>
+      <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Preloved</div></div>
+      <div class="stat"><div class="stat-num">1:1</div><div class="stat-label">WA Group / Item</div></div>
+    </div>
+  </div>
+
+  <!-- General Catalog Page -->
+  <div id="page-general" class="catalog-page active">
+    <div class="section-header">
+      <span class="section-pill pill-general">🛍️ General Stuff</span>
+      <span class="section-sub">Clothes, bags, accessories & more</span>
+    </div>
+    <div class="community-banner">
+      <div class="banner-text">
+        <strong>💬 Vivathrift WhatsApp Community</strong>
+        <span>Join for announcements, drops & exclusive deals</span>
+      </div>
+      <a href="https://chat.whatsapp.com/COMMUNITY_LINK_HERE" target="_blank" class="banner-link">Join Community</a>
+    </div>
+    <div class="catalog-grid" id="general-grid"></div>
+  </div>
+
+  <!-- Books Catalog Page -->
+  <div id="page-books" class="catalog-page">
+    <div class="section-header">
+      <span class="section-pill pill-books">📚 Preloved Books</span>
+      <span class="section-sub">Fiction, non-fiction, textbooks & more</span>
+    </div>
+    <div class="community-banner" style="background: linear-gradient(135deg, #2EC4B6 0%, #1a8a84 100%);">
+      <div class="banner-text">
+        <strong>💬 Vivathrift WhatsApp Community</strong>
+        <span>Join for announcements, drops & exclusive deals</span>
+      </div>
+      <a href="https://chat.whatsapp.com/COMMUNITY_LINK_HERE" target="_blank" class="banner-link" style="color:#1a8a84">Join Community</a>
+    </div>
+    <div class="catalog-grid" id="books-grid"></div>
+  </div>
+
+  <!-- Product Modal -->
+  <div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+    <div class="modal" id="modal">
+      <button class="modal-close" onclick="closeModalDirect()">✕</button>
+      <div class="modal-img" id="modal-img"></div>
+      <div class="modal-body">
+        <div class="modal-top">
+          <div class="modal-name" id="modal-name"></div>
+          <div class="modal-price" id="modal-price"></div>
+        </div>
+        <div class="modal-tags" id="modal-tags"></div>
+        <p class="modal-desc" id="modal-desc"></p>
+        <div class="modal-details" id="modal-details"></div>
+        <a id="wa-btn" class="wa-btn" href="#" target="_blank">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Chat to Buy on WhatsApp
+        </a>
+        <p class="wa-note">🔒 You'll join a dedicated group for this item — seller & admin included.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <strong>Vivathrift</strong> — Preloved, Reloved. Made with 💛 for sustainable shopping.<br>
+    <span style="margin-top:6px;display:block;">© 2025 Vivathrift. All listings verified by admin.</span>
+  </footer>
+
+  <script>
+    // ── DATA ──────────────────────────────────────────────────────────────
+    const generalProducts = [
+      {
+        id: "g1",
+        name: "Vintage Denim Jacket",
+        shortDesc: "90s oversized, light wash",
+        price: "Rp 85.000",
+        condition: "Good",
+        category: "Outerwear",
+        description: "A super cool 90s-inspired oversized denim jacket in a light wash finish. Barely worn — picked this up but it didn't quite fit the owner's style. Has natural distressing and really lovely faded tones. Great layering piece for any season.",
+        size: "M / Oversize",
+        brand: "Unbranded",
+        emoji: "🧥",
+        img: "https://images.unsplash.com/photo-1601333144130-8cbb312386b6?w=600&auto=format&fit=crop",
+        waLink: "https://chat.whatsapp.com/ITEM_G1_GROUP_LINK"
+      },
+      {
+        id: "g2",
+        name: "Woven Rattan Bag",
+        shortDesc: "Handmade, natural material",
+        price: "Rp 55.000",
+        condition: "Like New",
+        category: "Bags",
+        description: "Beautiful handwoven rattan bag — bought as a souvenir from Bali, used only once. Comes with a fabric inner lining. The top handle is sturdy and the latch closure works perfectly. A timeless piece that goes with everything.",
+        size: "Medium (30x25 cm)",
+        brand: "Local Artisan",
+        emoji: "👜",
+        img: "https://images.unsplash.com/photo-1590739225287-bd31519780b5?w=600&auto=format&fit=crop",
+        waLink: "https://chat.whatsapp.com/ITEM_G2_GROUP_LINK"
+      },
+      {
+        id: "g3",
+        name: "Floral Midi Dress",
+        shortDesc: "Pastel floral, breezy fabric",
+        price: "Rp 70.000",
+        condition: "Good",
+        category: "Dresses",
+        description: "A flowy midi dress with a pastel floral print. The fabric is lightweight and airy — perfect for Indonesian summers. It has a tie waist detail and small buttons down the front. A few wears but no stains or damage. Great for casual outings.",
+        size: "S",
+        brand: "Zara",
+        emoji: "👗",
+        img: "https://images.unsplash.com/photo-1623609163859-ca93c959b98a?w=600&auto=format&fit=crop",
+        waLink: "https://chat.whatsapp.com/ITEM_G3_GROUP_LINK"
+      },
+      {
+        id: "g4",
+        name: "White Canvas Sneakers",
+        shortDesc: "Clean, minimal, unisex",
+        price: "Rp 120.000",
+        condition: "Good",
+        category: "Footwear",
+        description: "Classic white low-top canvas sneakers. These have been cleaned thoroughly and are in great condition. Small scuff on the right toe — barely visible. These go with literally everything, a wardrobe essential.",
+        size: "EU 39",
+        brand: "Converse",
+        emoji: "👟",
+        img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&auto=format&fit=crop",
+        waLink: "https://chat.whatsapp.com/ITEM_G4_GROUP_LINK"
+      },
+      {
+        id: "g5",
+        name: "Striped Linen Shirt",
+        shortDesc: "Navy & white, breathable",
+        price: "Rp 60.000",
+        condition: "Like New",
+        category: "Tops",
+        description: "A classic navy and white striped linen shirt. Breathable and light — perfect for warm days. Worn twice, still looks brand new. Has a relaxed fit with a small chest pocket. Linen wrinkles naturally, adding to its casual charm.",
+        size: "L",
+        brand: "H&M",
+        emoji: "👔",
+        img: "https://images.unsplash.com/photo-1589310243389-96a5483213a8?w=600&auto=format&fit=crop",
+        waLink: "https://chat.whatsapp.com/ITEM_G5_GROUP_LINK"
+      },
+      {
+        id: "g6",
+        name: "Gold Layered Necklace Set",
+        shortDesc: "3 pieces, dainty & minimal",
+        price: "Rp 35.000",
+        condition: "Good",
+        category: "Accessories",
+        description: "A set of 3 dainty gold-toned layered necklaces. Each chain is a slightly different length for that effortless layered look. Tarnish-free so far and clasp mechanism works fine. Great for everyday wear or dressing up.",
+        size: "One size",
+        brand: "Unbranded",
+        emoji: "📿",
+        img: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=600&auto=format&fit=crop",
+        waLink: "https://chat.whatsapp.com/ITEM_G6_GROUP_LINK"
+      },
+      {
+        id: "g7",
+        name: "Brown Leather Crossbody",
+        shortDesc: "Vintage look, adjustable strap",
+        price: "Rp 95.000",
+        condition: "Fair",
+        category: "Bags",
+        description: "A rich brown faux-leather crossbody bag with vintage brass hardware. Shows some wear on the corners — hence the Fair condition rating — but the main body is intact and clean. Adjustable strap and inner zipper pocket. Priced to sell!",
+        size: "Small (22x16 cm)",
+        brand: "Pull & Bear",
+        emoji: "👝",
+        img: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600&auto=format&fit=crop",
+        waLink: "https://chat.whatsapp.com/ITEM_G7_GROUP_LINK"
+      },
+      {
+        id: "g8",
+        name: "Cream Knit Cardigan",
+        shortDesc: "Cozy, button-up, oversized",
+        price: "Rp 90.000",
+        condition: "Like New",
+        category: "Knitwear",
+        description: "The coziest cream oversized knit cardigan — this one has thick cable-knit texture and big chunky buttons. Only worn twice for photos. Absolutely gorgeous piece, selling because the owner upgraded to a different color.",
+        size: "M / Oversize",
+        brand: "Stradivarius",
+        emoji: "🧶",
+        img: "https://images.unsplash.com/photo-1608063615781-e2ef8c73d114?w=600&auto=format&fit=crop",
+        waLink: "https://chat.whatsapp.com/ITEM_G8_GROUP_LINK"
+      }
+    ];
+
+    const booksProducts = [
+      {
+        id: "b1",
+        name: "Atomic Habits",
+        shortDesc: "James Clear — self improvement",
+        price: "Rp 45.000",
+        condition: "Good",
+        category: "Self-Help",
+        description: "James Clear's bestselling guide to building good habits and breaking bad ones. Some light highlighting in the early chapters (pencil, not pen). The spine is intact and all pages are present. A life-changing read — perfect for someone who wants to take it seriously.",
+        size: "Paperback, 320 pages",
+        brand: "James Clear",
+        emoji: "📗",
+        img: "https://images.unsplash.com/photo-1598618443855-232ee0f819f6?w=600&auto=format&fit=crop",
+        waLink: "https://chat.whatsapp.com/ITEM_B1_GROUP_LINK"
+      },
+      {
+        id: "b2",
+        name: "The Alchemist",
+        shortDesc: "Paulo Coelho — classic fiction",
+        price: "Rp 35.000",
+        condition: "Like New",
+        category: "Fiction",
+        description: "A pristine copy of Paulo Coelho's iconic novel about following your dreams. No annotations, no damage — this copy was read once, carefully. The English translation by Alan R. Clarke. A timeless story that feels fresh on every re-read.",
+        size: "Paperback, 208 pages",
+        brand: "Paulo Coelho",
+        emoji: "📕",
+        img: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=600&auto=format&fit=crop",
+        waLink: "https://chat.whatsapp.com/ITEM_B2_GROUP_LINK"
+      },
+      {
+        id: "b3",
+        name: "Introduction to Algorithms",
+        shortDesc: "CLRS — CS textbook, 3rd ed.",
+        price: "Rp 180.000",
+        condition: "Good",
+        category: "Textbook",
+        description: "The famous CLRS textbook — 3rd edition. Pen annotations in the first few chapters, rest is clean. A few dog-eared pages. Hard cover is intact. This is the essential Computer Science reference — great deal for students who don't want to pay full price.",
+        size: "Hardcover, 1312 pages",
+        brand: "Cormen et al.",
+        emoji: "📘",
+        img: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=600&auto=format&fit=crop",
+        waLink: "https://chat.whatsapp.com/ITEM_B3_GROUP_LINK"
+      },
+      {
+        id: "b4",
+        name: "Sapiens",
+        shortDesc: "Yuval Noah Harari — history",
+        price: "Rp 50.000",
+        condition: "Good",
+        category: "Non-Fiction",
+        description: "Yuval Noah Harari's sweeping history of humankind. A few pencil underlines throughout. Overall in great reading condition. One of the most thought-provoking books of the decade — a must-have for curious minds.",
+        size: "Paperback, 464 pages",
+        brand: "Yuval Noah Harari",
+        emoji: "📙",
+        img: "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?w=600&auto=format&fit=crop",
+        waLink: "https://chat.whatsapp.com/ITEM_B4_GROUP_LINK"
+      },
+      {
+        id: "b5",
+        name: "Normal People",
+        shortDesc: "Sally Rooney — contemporary fiction",
+        price: "Rp 40.000",
+        condition: "Like New",
+        category: "Fiction",
+        description: "Sally Rooney's acclaimed novel about connection, love, and social dynamics. This copy is practically untouched — read once. No marks, no bends, beautiful condition. If you loved the HBO series, reading the book is an entirely new experience.",
+        size: "Paperback, 288 pages",
+        brand: "Sally Rooney",
+        emoji: "📗",
+        img: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=600&auto=format&fit=crop",
+        waLink: "https://chat.whatsapp.com/ITEM_B5_GROUP_LINK"
+      },
+      {
+        id: "b6",
+        name: "Designing Your Life",
+        shortDesc: "Burnett & Evans — career & life design",
+        price: "Rp 55.000",
+        condition: "Fair",
+        category: "Self-Help",
+        description: "Stanford's famous design-thinking approach applied to life planning. This copy has been used thoroughly — highlighting, notes in the margins, some exercises filled in. Despite the wear, all content is readable and the exercises are still valuable.",
+        size: "Paperback, 272 pages",
+        brand: "Bill Burnett",
+        emoji: "📒",
+        img: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=600&auto=format&fit=crop",
+        waLink: "https://chat.whatsapp.com/ITEM_B6_GROUP_LINK"
+      }
+    ];
+
+    // ── RENDER CARDS ──────────────────────────────────────────────────────
+    function conditionColor(c) {
+      if (c === "Like New") return "color:#2E7D32;background:#E8F5E9";
+      if (c === "Good") return "color:#1565C0;background:#E3F2FD";
+      return "color:#BF360C;background:#FBE9E7";
+    }
+
+    function renderCards(products, gridId, type) {
+      const grid = document.getElementById(gridId);
+      grid.innerHTML = "";
+      if (!products.length) {
+        grid.innerHTML = '<div class="empty"><div class="empty-emoji">🌿</div>No items yet — check back soon!</div>';
+        return;
+      }
+      products.forEach(p => {
+        const card = document.createElement("div");
+        card.className = `product-card ${type === "books" ? "card-books" : ""}`;
+        card.onclick = () => openModal(p, type);
+        card.innerHTML = `
+          <div class="card-img-wrap">
+            ${p.img ? `<img src="${p.img}" alt="${p.name}" loading="lazy"/>` : `<span>${p.emoji}</span>`}
+            <span class="card-condition" style="${conditionColor(p.condition)}">${p.condition}</span>
+          </div>
+          <div class="card-body">
+            <div class="card-name">${p.name}</div>
+            <div class="card-desc">${p.shortDesc}</div>
+            <div class="card-footer">
+              <div class="card-price">${p.price}</div>
+              <button class="card-cta">View →</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // ── MODAL ────────────────────────────────────────────────────────────
+    function openModal(p, type) {
+      const isBooks = type === "books";
+      document.getElementById("modal-name").textContent = p.name;
+      const priceEl = document.getElementById("modal-price");
+      priceEl.textContent = p.price;
+      priceEl.className = `modal-price ${isBooks ? "books" : ""}`;
+
+      // Image
+      const imgWrap = document.getElementById("modal-img");
+      imgWrap.innerHTML = p.img
+        ? `<img src="${p.img}" alt="${p.name}"/>`
+        : `<span style="font-size:5rem">${p.emoji}</span>`;
+
+      // Tags
+      document.getElementById("modal-tags").innerHTML = `
+        <span class="modal-tag tag-condition">${p.condition}</span>
+        <span class="modal-tag ${isBooks ? "tag-books-cat" : "tag-category"}">${p.category}</span>
+      `;
+
+      // Description
+      document.getElementById("modal-desc").textContent = p.description;
+
+      // Details
+      const sizeLabel = isBooks ? "Format" : "Size";
+      const brandLabel = isBooks ? "Author" : "Brand";
+      document.getElementById("modal-details").innerHTML = `
+        <div class="detail-item"><span class="detail-label">${sizeLabel}</span><span class="detail-value">${p.size}</span></div>
+        <div class="detail-item"><span class="detail-label">${brandLabel}</span><span class="detail-value">${p.brand}</span></div>
+        <div class="detail-item"><span class="detail-label">Condition</span><span class="detail-value">${p.condition}</span></div>
+        <div class="detail-item"><span class="detail-label">Price</span><span class="detail-value">${p.price}</span></div>
+      `;
+
+      // WA Button
+      document.getElementById("wa-btn").href = p.waLink;
+      document.getElementById("modal-overlay").classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal(e) {
+      if (e.target === document.getElementById("modal-overlay")) closeModalDirect();
+    }
+    function closeModalDirect() {
+      document.getElementById("modal-overlay").classList.remove("open");
+      document.body.style.overflow = "";
+    }
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeModalDirect(); });
+
+    // ── TAB SWITCH ───────────────────────────────────────────────────────
+    function switchTab(tab) {
+      document.querySelectorAll(".catalog-page").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(`page-${tab}`).classList.add("active");
+      document.querySelector(`.tab-${tab}`).classList.add("active");
+    }
+
+    // ── INIT ─────────────────────────────────────────────────────────────
+    renderCards(generalProducts, "general-grid", "general");
+    renderCards(booksProducts, "books-grid", "books");
+  </script>
+</body>
+</html>
